@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gcloud config:*)",
+      "Bash(gcloud projects:*)",
+      "Bash(gcloud project:*)",
+      "Bash(flutter --version 2>/dev/null || echo \"Flutter not installed\")",
+      "Bash(node --version 2>/dev/null && npm --version 2>/dev/null || echo \"Node.js not found\")",
+      "Bash(go version:*)",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --turbopack --import-alias \"@/*\" --use-npm --yes 2>&1)",
+      "Read(//c/projects/**)",
+      "Bash(npx create-next-app@latest bantaypuso-app --typescript --tailwind --eslint --app --src-dir --turbopack --import-alias \"@/*\" --use-npm --yes)",
+      "Bash(mv C:/projects/bantaypuso-app/* C:/projects/bantaypuso/ 2>/dev/null; mv C:/projects/bantaypuso-app/.* C:/projects/bantaypuso/ 2>/dev/null; rm -rf C:/projects/bantaypuso-app 2>/dev/null; ls -la C:/projects/bantaypuso/)",
+      "Bash(cd C:/projects/bantaypuso && npm install @google/generative-ai firebase framer-motion clsx lucide-react 2>&1)",
+      "Bash(cd C:/projects/bantaypuso && npm run build 2>&1 | head -50)",
+      "Bash(cd C:/projects/bantaypuso && npm run build 2>&1 | head -80)",
+      "Bash(cd C:/projects/bantaypuso && node -e \"const ai = require\\('@google/generative-ai'\\); console.log\\(Object.keys\\(ai\\).join\\(', '\\)\\)\")",
+      "Bash(cd C:/projects/bantaypuso && npm run build 2>&1)",
+      "Bash(cd C:/projects/bantaypuso && npm install tailwind-merge 2>&1)",
+      "Bash(cd C:/projects/bantaypuso && npm run dev)",
+      "Bash(cd C:/projects/bantaypuso && timeout 10 npm run dev 2>&1 || echo \"Server check complete\")",
+      "Bash(sleep 5 && curl -s http://localhost:3008 > /dev/null && echo \"Server running on port 3008\" || echo \"Server not responding\")",
+      "Bash(cd C:/projects/bantaypuso && npx next dev --port 3009 2>&1)",
+      "Bash(sleep 4 && curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3009 2>/dev/null || echo \"not running\")",
+      "Bash(cp \"C:\\\\Users\\\\Tara\\\\Downloads\\\\bantay-puso-logo-no-bg.png\" \"C:\\\\projects\\\\bantaypuso\\\\public\\\\logo.png\" && cp \"C:\\\\Users\\\\Tara\\\\Downloads\\\\bantay-puso-logo.png\" \"C:\\\\projects\\\\bantaypuso\\\\public\\\\logo-with-bg.png\")",
+      "Bash(npm run:*)",
+      "mcp__web-reader__webReader",
+      "Bash(taskkill /F /im \" 3000\" 2>&1; null; netstat -ano | findstr \":3000\" 2>&1 || findstr \":3001\" 2>&1 || netstat -ano | findstr \"LIST\" | findstr \"node\")",
+      "Bash(powershell -Command \"Get-Process -Id 25784 | Stop-Process -Force\" 2>/dev/null || powershell -Command \"Stop-Process -Name 'node' -Force\" 2>/dev/null || echo \"Cleaned ports\")",
+      "mcp__gcloud__run_gcloud_command",
+      "Bash(powershell -Command \"\\(Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing\\).Content | Select-Object -ExpandProperty Content | Out-String\" 2>&1 | Select-String -Pattern \"Bantay|pattern\")",
+      "Bash(powershell -Command \"\\(Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing\\).StatusCode\" 2>&1 || powershell -Command \"\\(Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing\\).Content | Select-Object -First 20\" 2>&1)",
+      "Bash(powershell -Command \"\\(Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing\\).Content | Select-Object -First 100\" 2>&1 | Select-Object -First 3, | Select-String -Pattern \"Bantay|1\" | Select-String -Pattern \"Heart Guardian\" | Select-String -Pattern \"Gemini Live Agent Challenge\")",
+      "Bash(powershell -Command \"try { $r = \\(Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing\\).Content\\).Contains\\('Bantay'\\) -or $true\\) { $r = 'true' } catch { $e } { if \\(-not $r\\) { Write-Output 'FAILED' }\" })",
+      "mcp__storage__list_buckets",
+      "Bash(cd \"C:\\\\projects\\\\bantaypuso\" && npx next dev -p 3011)",
+      "WebSearch",
+      "Bash(gh auth:*)",
+      "Bash(git config:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
