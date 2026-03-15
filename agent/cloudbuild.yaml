@@ -1,0 +1,55 @@
+# Cloud Build configuration for Bantay Puso ADK Agent
+# Triggered by: git push to main branch
+
+steps:
+  # Build the container image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent:$${COMMIT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent:latest'
+      - './agent'
+    id: 'build'
+
+  # Push to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent'
+    id: 'push'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'bantay-puso-agent'
+      - '--image'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent:$${COMMIT_SHA}'
+      - '--region'
+      - '${_REGION}'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${_REGION}'
+      - '--service-account'
+      - 'bantay-puso-agent@${PROJECT_ID}.iam.gserviceaccount.com'
+    id: 'deploy'
+
+# Store images in Artifact Registry
+images:
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent:$${COMMIT_SHA}'
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/bantay-puso/agent:latest'
+
+# Substitution variables
+substitutions:
+  _REGION: asia-southeast1
+
+# Deployment options
+options:
+  logging: CLOUD_LOGGING_ONLY

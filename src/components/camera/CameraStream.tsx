@@ -26,7 +26,7 @@ export function CameraStream({
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [_hasPermission, setHasPermission] = useState<boolean | null>(null);
 
   // Start camera stream
   const startCamera = useCallback(async () => {

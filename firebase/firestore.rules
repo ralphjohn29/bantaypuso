@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isCaregiver(userId) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/caregivers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/caregivers/$(request.auth.uid)).data.user_id == userId;
+    }
+
+    function isValidBPReading(data) {
+      return data.systolic is int && data.systolic >= 60 && data.systolic <= 250
+        && data.diastolic is int && data.diastolic >= 40 && data.diastolic <= 150
+        && data.timestamp is timestamp;
+    }
+
+    function isValidMedication(data) {
+      return data.medication_name is string && data.medication_name.size() > 0
+        && data.taken_at is timestamp;
+    }
+
+    function isValidMeal(data) {
+      return data.foods is list && data.foods.size() > 0
+        && data.analyzed_at is timestamp;
+    }
+
+    // Users collection - owner and caregivers can read
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isCaregiver(userId);
+      allow write: if isOwner(userId);
+
+      // BP readings subcollection
+      match /bp_readings/{readingId} {
+        allow read: if isOwner(userId) || isCaregiver(userId);
+        allow create: if isOwner(userId) && isValidBPReading(request.resource.data);
+        allow update, delete: if false; // Immutable after creation
+      }
+
+      // Medications subcollection
+      match /medications/{medId} {
+        allow read: if isOwner(userId) || isCaregiver(userId);
+        allow create: if isOwner(userId) && isValidMedication(request.resource.data);
+        allow update, delete: if false; // Immutable after creation
+      }
+
+      // Meals subcollection
+      match /meals/{mealId} {
+        allow read: if isOwner(userId) || isCaregiver(userId);
+        allow create: if isOwner(userId) && isValidMeal(request.resource.data);
+        allow update, delete: if false; // Immutable after creation
+      }
+
+      // Breathing sessions subcollection
+      match /breathing_sessions/{sessionId} {
+        allow read: if isOwner(userId) || isCaregiver(userId);
+        allow create: if isOwner(userId);
+        allow update, delete: if false;
+      }
+    }
+
+    // Caregivers collection
+    match /caregivers/{caregiverId} {
+      allow read: if isOwner(caregiverId) ||
+        isOwner(resource.data.user_id);
+      allow create: if isOwner(caregiverId);
+      allow update: if isOwner(caregiverId);
+      allow delete: if isOwner(caregiverId) || isOwner(resource.data.user_id);
+    }
+
+    // Notifications collection - caregivers and owners can read
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.user_id == request.auth.uid ||
+         isCaregiver(resource.data.user_id));
+      allow create: if isAuthenticated() &&
+        resource.data.user_id == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        resource.data.user_id == request.auth.uid;
+      allow delete: if isAuthenticated() &&
+        resource.data.user_id == request.auth.uid;
+    }
+  }
+}

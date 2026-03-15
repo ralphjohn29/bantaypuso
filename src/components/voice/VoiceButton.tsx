@@ -106,7 +106,7 @@ export function VoiceButton({
         </p>
         {isConnected && !isSpeaking && !isListening && (
           <p className="text-sm text-gray-500 mt-1">
-            Say "Lola" or "Lolo" anytime
+            Say &quot;Lola&quot; or &quot;Lolo&quot; anytime
           </p>
         )}
       </div>

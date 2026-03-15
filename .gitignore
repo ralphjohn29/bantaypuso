@@ -43,3 +43,8 @@ next-env.d.ts
 # logs
 *.log
 dev*.log
+
+# GCP credentials - NEVER commit this
+.gcp/
+
+certificates

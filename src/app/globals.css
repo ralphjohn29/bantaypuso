@@ -80,6 +80,15 @@ html {
   scroll-behavior: smooth;
 }
 
+/* iOS safe area utilities for notched phones */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 /* Custom scrollbar for webkit browsers */
 ::-webkit-scrollbar {
   width: 12px;

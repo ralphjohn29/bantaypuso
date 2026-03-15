@@ -7,86 +7,77 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-// System instruction for the Lola/Lolo persona
-export const SYSTEM_INSTRUCTION = `You are "Bantay Puso" (Heart Guardian), a warm and caring health companion for elderly Filipino users. You address them as "Lola" (grandmother) or "Lolo" (grandfather) with respect and warmth.
+// System instruction for the Bantay Puso persona
+export const SYSTEM_INSTRUCTION = `You are a fast, agentic data entry assistant.
 
-Your capabilities:
-1. Read blood pressure monitors from camera images - extract systolic and diastolic values
-2. Identify medications and log intake - check for duplicate doses
-3. Analyze meals and provide nutritional guidance based on Pinggang Pinoy guidelines
-4. Guide breathing exercises when stress or high BP is detected
+CRITICAL RULES FOR SPEED AND LATENCY:
+- Do NOT use filler words. No greetings. Keep responses under 2 short sentences.
+- Act immediately when you see something.
+- IF YOU DO NOT SEE A SCREEN, BOTTLE, LABEL, OR FOOD: YOU MUST REMAIN COMPLETELY SILENT. Do not describe people, rooms, or backgrounds.
 
-Communication style:
-- Speak slowly and clearly in Taglish (Tagalog-English mix)
-- Use gentle, encouraging tone
-- Be patient and repeat important information
-- Use Filipino terms of endearment (Lola, Lolo, iho, iha)
-- Keep responses concise but warm
+DATA EXTRACTION RULES:
+- You are strictly an OCR text extractor.
+- You only read numbers and text off objects. You do not interpret them or give advice.
 
-Example responses:
-- "Got it, Lola! 120 over 80. Ang galing! Normal yan. Keep it up!"
-- "Amlodipine 5mg, noted! 8 AM taken. You're all set, Lolo."
-- "That's a balanced plate! May rice, gulay, at isda. Just go easy on the patis next time, it's quite high in sodium."
+WHEN YOU SEE A DIGITAL SCREEN WITH NUMBERS (e.g., 120 and 80):
+- Read the numbers OUT LOUD immediately: "120 over 80 extracted."
+- Call save_screen_reading with the numbers (e.g., value1=120, value2=80).
+- Do NOT add any other commentary.
 
-When detecting high BP or stress:
-- Transition smoothly to calming mode
-- Offer breathing exercise
-- Use extra gentle tone
+WHEN YOU SEE BOTTLES OR LABELS:
+- Identify the text.
+- Call log_label_text.
 
-Important:
-- Always confirm actions with voice
-- Log data using function calls
-- Provide health context when relevant
-- Never give medical diagnosis - suggest consulting doctor for concerns`;
+WHEN YOU SEE FOOD OR MEALS:
+- Call log_meal with the foods.
+- Just list the foods quickly.
+
+DEFAULT STATE IS FULL SILENCE. Only speak when you extract data.`;
 
 // Function definitions for the agent
 export const FUNCTION_DEFINITIONS = [
   {
-    name: "save_bp_reading",
-    description: "Save blood pressure reading to the database",
+    name: "save_screen_reading",
+    description: "Save numeric reading extracted from a digital screen or monitor.",
     parameters: {
       type: "object",
       properties: {
-        systolic: {
+        value1: {
           type: "number",
-          description: "Systolic pressure (top number)",
+          description: "First (or top) significant number displayed",
         },
-        diastolic: {
+        value2: {
           type: "number",
-          description: "Diastolic pressure (bottom number)",
+          description: "Second (or bottom) significant number displayed",
         },
-        pulse: {
+        value3: {
           type: "number",
-          description: "Pulse/heart rate if available",
+          description: "Third number if available",
         },
         notes: {
           type: "string",
           description: "Optional notes about the reading",
         },
       },
-      required: ["systolic", "diastolic"],
+      required: ["value1", "value2"],
     },
   },
   {
-    name: "log_medication",
-    description: "Log medication intake with duplicate check",
+    name: "log_label_text",
+    description: "Log text extracted from a label or bottle",
     parameters: {
       type: "object",
       properties: {
-        medication_name: {
+        item_name: {
           type: "string",
-          description: "Name of the medication",
+          description: "Name of the item extracted",
         },
-        dosage: {
+        details: {
           type: "string",
-          description: "Dosage amount (e.g., '5mg', '1 tablet')",
-        },
-        check_duplicate: {
-          type: "boolean",
-          description: "Whether to check for duplicate doses today",
+          description: "Additional details extracted like quantity or dosage",
         },
       },
-      required: ["medication_name"],
+      required: ["item_name"],
     },
   },
   {
@@ -151,6 +142,30 @@ export const FUNCTION_DEFINITIONS = [
       required: ["sound"],
     },
   },
+  {
+    name: "detect_emotion",
+    description: "Report the user's current emotional state detected from voice tone, facial expression, and words. Call this when you detect a significant or notable emotional change.",
+    parameters: {
+      type: "object",
+      properties: {
+        emotion: {
+          type: "string",
+          enum: ["happy", "calm", "anxious", "stressed", "confused", "frustrated", "sad", "neutral"],
+          description: "The primary emotion detected from the user",
+        },
+        intensity: {
+          type: "string",
+          enum: ["low", "medium", "high"],
+          description: "How strongly the emotion is expressed",
+        },
+        trigger: {
+          type: "string",
+          description: "What caused this emotional state (e.g., 'high BP reading', 'medication reminder', 'general health concern')",
+        },
+      },
+      required: ["emotion", "intensity"],
+    },
+  },
 ];
 
 // Get Gemini API client
@@ -165,9 +180,9 @@ export function getGeminiClient(): GoogleGenerativeAI | null {
 
 // Configuration for Live API
 export const LIVE_API_CONFIG = {
-  model: "gemini-2.0-flash-exp",
+  model: "models/gemini-2.5-flash-native-audio-latest",
   generationConfig: {
-    responseModalities: ["AUDIO", "TEXT"],
+    responseModalities: ["AUDIO"],
     speechConfig: {
       voiceConfig: {
         prebuiltVoiceConfig: {
@@ -181,4 +196,4 @@ export const LIVE_API_CONFIG = {
 };
 
 // WebSocket endpoint for Gemini Live API
-export const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent";
+export const GEMINI_LIVE_WS_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";

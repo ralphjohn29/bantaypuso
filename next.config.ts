@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: [
+    "boc-stroke-career-jason.trycloudflare.com",
+    "*.trycloudflare.com",
+  ],
 };
 
 export default nextConfig;
